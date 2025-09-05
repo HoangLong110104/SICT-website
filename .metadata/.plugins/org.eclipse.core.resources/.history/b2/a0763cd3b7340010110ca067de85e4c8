@@ -1,0 +1,105 @@
+package Controller;
+
+import Dal.TheLoaiDAO;
+import Model.TheLoaiTin;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.*;
+import java.io.IOException;
+import java.util.List;
+
+public class NewsCategoryController extends HttpServlet {
+
+    private final TheLoaiDAO dao = new TheLoaiDAO();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getServletPath();
+
+        switch (action) {
+            case "/manager-category-tin":
+                try {
+                    List<TheLoaiTin> list = dao.getAll();
+                    request.setAttribute("listTheLoaiTin", list);
+                    request.getRequestDispatcher("ManagerCategory.jsp").forward(request, response);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Lỗi khi lấy danh sách thể loại tin.");
+                }
+                break;
+            default:
+                response.sendRedirect("/manager-category-tin");
+                break;
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getServletPath();
+
+        switch (action) {
+            case "/add-category-tin":
+                handleAdd(request);
+                break;
+            case "/edit-category-tin":
+                handleEdit(request);
+                break;
+            case "/delete-category-tin":
+                handleDelete(request);
+                break;
+        }
+        response.sendRedirect("manager-category-tin");
+    }
+
+    private void handleAdd(HttpServletRequest request) {
+        TheLoaiTin tlt = new TheLoaiTin();
+        tlt.setTenTheLoaiTin(request.getParameter("name"));
+        tlt.setUrl(request.getParameter("url"));
+        tlt.setTarget(request.getParameter("target"));
+        tlt.setSapXep(parseInt(request.getParameter("sort")));
+        tlt.setMaTheLoai(parseInt(request.getParameter("maTheLoai")));
+        tlt.setVisibleTheLoaiTin(request.getParameter("visibleMenu") != null);
+        tlt.setVisibleTheLoaiTin1(request.getParameter("visibleGroup") != null);
+        tlt.setLinkNgoai(request.getParameter("linkNgoai") != null);
+        try {
+            dao.insert(tlt);
+        } catch (Exception e) {
+            e.printStackTrace(); // Có thể log lỗi hoặc xử lý phù hợp
+        }
+    }
+
+    private void handleEdit(HttpServletRequest request) {
+        TheLoaiTin tlt = new TheLoaiTin();
+        tlt.setMaTheLoaiTin(parseInt(request.getParameter("id")));
+        tlt.setTenTheLoaiTin(request.getParameter("name"));
+        tlt.setUrl(request.getParameter("url"));
+        tlt.setTarget(request.getParameter("target"));
+        tlt.setSapXep(parseInt(request.getParameter("sort")));
+        tlt.setMaTheLoai(parseInt(request.getParameter("maTheLoai")));
+        tlt.setVisibleTheLoaiTin(request.getParameter("visibleMenu") != null);
+        tlt.setVisibleTheLoaiTin1(request.getParameter("visibleGroup") != null);
+        tlt.setLinkNgoai(request.getParameter("linkNgoai") != null);
+        try {
+            dao.update(tlt);
+        } catch (Exception e) {
+            e.printStackTrace(); // Có thể log lỗi hoặc xử lý phù hợp
+        }
+    }
+
+    private void handleDelete(HttpServletRequest request) {
+        int id = parseInt(request.getParameter("id"));
+        try {
+            dao.delete(id);
+        } catch (Exception e) {
+            e.printStackTrace(); // Có thể log lỗi hoặc xử lý phù hợp
+        }
+    }
+
+    private int parseInt(String str) {
+        try {
+            return Integer.parseInt(str);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+}

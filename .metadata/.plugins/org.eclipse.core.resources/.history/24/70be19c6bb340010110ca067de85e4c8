@@ -1,0 +1,147 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page import="Model.TheLoaiTin" %>
+<%@ page import="java.util.*" %>
+<%
+    List<TheLoaiTin> list = (List<TheLoaiTin>) request.getAttribute("list");
+    TheLoaiTin editItem = (TheLoaiTin) request.getAttribute("edit");
+%>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý thể loại tin</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <style>
+        .table-wrapper {
+            margin: 30px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .table-title {
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border-radius: 10px 10px 0 0;
+            margin: -20px -20px 10px;
+        }
+        .table-title h2 {
+            margin: 0;
+        }
+        table.table td a {
+            margin: 0 5px;
+        }
+        .modal .form-control {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="table-wrapper">
+        <div class="table-title clearfix">
+            <div class="pull-left">
+                <h2>Quản lý <b>Thể loại tin</b></h2>
+            </div>
+            <div class="pull-right">
+                <a href="#addModal" class="btn btn-success" data-toggle="modal"><i class="material-icons">&#xE147;</i> <span>Thêm mới</span></a>
+            </div>
+        </div>
+
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên</th>
+                    <th>Sắp xếp</th>
+                    <th>URL</th>
+                    <th>Link ngoài</th>
+                </tr>
+            </thead>
+            <tbody>
+                <c:forEach var="tlt" items="${list}">
+                    <tr>
+                        <td>${tlt.maTheLoaiTin}</td>
+                        <td>${tlt.tenTheLoaiTin}</td>
+                        <td><c:if test="${tlt.visibleTheLoaiTin}">✔</c:if></td>
+                        <td><c:if test="${tlt.visibleTheLoaiTin1}">✔</c:if></td>
+                        <td>${tlt.sapXep}</td>
+                        <td>${tlt.url}</td>
+                        <td>${tlt.target}</td>
+                        <td><c:if test="${tlt.linkNgoai}">✔</c:if></td>
+                        <td>${tlt.maTheLoai}</td>
+                        <td>
+                            <a href="NewsCategoryController?action=edit&id=${tlt.maTheLoaiTin}" class="edit" title="Sửa"><i class="material-icons">&#xE254;</i></a>
+                            <a href="NewsCategoryController?action=delete&id=${tlt.maTheLoaiTin}" class="delete" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa?');"><i class="material-icons">&#xE872;</i></a>
+                        </td>
+                    </tr>
+                </c:forEach>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal thêm/sửa -->
+<div id="addModal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="NewsCategoryController" method="post">
+                <div class="modal-header">
+                    <h4 class="modal-title"><%= (editItem != null) ? "Sửa thể loại tin" : "Thêm thể loại tin" %></h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="<%= (editItem != null) ? "update" : "insert" %>"/>
+                    <% if (editItem != null) { %>
+                        <input type="hidden" name="maTheLoaiTin" value="<%= editItem.getMaTheLoaiTin() %>"/>
+                    <% } %>
+
+                    <input type="text" name="tenTheLoaiTin" class="form-control" placeholder="Tên thể loại tin" value="<%= (editItem != null) ? editItem.getTenTheLoaiTin() : "" %>" required>
+
+                    <label>Hiện trên menu</label>
+                    <select name="visibleTheLoaiTin" class="form-control">
+                        <option value="1" <%= (editItem != null && editItem.isVisibleTheLoaiTin()) ? "selected" : "" %>>Có</option>
+                        <option value="0" <%= (editItem != null && !editItem.isVisibleTheLoaiTin()) ? "selected" : "" %>>Không</option>
+                    </select>
+
+                    <label>Hiện nhóm DL</label>
+                    <select name="visibleTheLoaiTin1" class="form-control">
+                        <option value="1" <%= (editItem != null && editItem.isVisibleTheLoaiTin1()) ? "selected" : "" %>>Có</option>
+                        <option value="0" <%= (editItem != null && !editItem.isVisibleTheLoaiTin1()) ? "selected" : "" %>>Không</option>
+                    </select>
+
+                    <input type="number" name="sapXep" class="form-control" placeholder="Sắp xếp" value="<%= (editItem != null) ? editItem.getSapXep() : "0" %>">
+                    <input type="text" name="url" class="form-control" placeholder="URL" value="<%= (editItem != null) ? editItem.getUrl() : "" %>">
+                    <input type="text" name="target" class="form-control" placeholder="Target (_blank, _self...)" value="<%= (editItem != null) ? editItem.getTarget() : "_self" %>">
+
+                    <label>Link ngoài</label>
+                    <select name="linkNgoai" class="form-control">
+                        <option value="1" <%= (editItem != null && editItem.isLinkNgoai()) ? "selected" : "" %>>Có</option>
+                        <option value="0" <%= (editItem != null && !editItem.isLinkNgoai()) ? "selected" : "" %>>Không</option>
+                    </select>
+
+                    <input type="number" name="maTheLoai" class="form-control" placeholder="Mã thể loại (FK)" value="<%= (editItem != null) ? editItem.getMaTheLoai() : "" %>" required>
+                </div>
+                <div class="modal-footer">
+                    <input type="submit" class="btn btn-success" value="<%= (editItem != null) ? "Cập nhật" : "Thêm mới" %>">
+                    <a href="NewsCategoryController" class="btn btn-default" data-dismiss="modal">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tự động mở modal nếu đang sửa -->
+<script>
+    <% if (editItem != null) { %>
+        $(document).ready(function() {
+            $('#addModal').modal('show');
+        });
+    <% } %>
+</script>
+
+</body>
+</html>
